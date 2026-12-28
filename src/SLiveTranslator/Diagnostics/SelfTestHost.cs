@@ -98,6 +98,7 @@ internal sealed class SelfTestHost : ISettingsHost
         new ProviderRegistry().Providers.Select(p => p.Provider).OfType<ITranslationProvider>().ToList();
 
     public GameProfileStore Profiles { get; }
+    public IReadOnlyList<RunningProgram> RunningPrograms() => [new("samplegame", "Sample Game")];
 
     public Task<TestTranslation> TestTranslationAsync(AppSettings settings, string line, CancellationToken ct) =>
         throw new InvalidOperationException("The self-test sends no translation.");

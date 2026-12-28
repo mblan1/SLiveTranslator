@@ -43,6 +43,9 @@ public interface ISettingsHost
     IReadOnlyList<ITranslationProvider> Providers { get; }
     GameProfileStore Profiles { get; }
 
+    /// <summary>The programs with a window open now, to pick a profile's game from.</summary>
+    IReadOnlyList<RunningProgram> RunningPrograms() => Services.RunningPrograms.List();
+
     /// <summary>Translates one line through the chain <paramref name="settings"/> describe, without the cache: a real request.</summary>
     Task<TestTranslation> TestTranslationAsync(AppSettings settings, string line, CancellationToken ct);
 

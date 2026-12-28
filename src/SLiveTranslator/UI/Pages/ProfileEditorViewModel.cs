@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SLiveTranslator.Models;
+using SLiveTranslator.Services;
 using SLiveTranslator.Translation;
 
 namespace SLiveTranslator.UI.Pages;
@@ -22,6 +23,8 @@ public sealed class ProfileEditorViewModel : ObservableObject
 
     readonly SettingsViewModel _root;
     readonly GameProfileStore _store;
+    readonly Func<IReadOnlyList<RunningProgram>> _running;
+    IReadOnlyList<RunningProgram> _programs = [];
     GameProfile? _target; // the store's profile being edited
     GameProfile? _copy;
     string _savedJson = "";
@@ -30,10 +33,13 @@ public sealed class ProfileEditorViewModel : ObservableObject
     bool _isDirty;
     bool _loading;
 
-    public ProfileEditorViewModel(SettingsViewModel root, GameProfileStore store)
+    /// <param name="running">The programs with a window open now, asked for each time the list opens.</param>
+    public ProfileEditorViewModel(SettingsViewModel root, GameProfileStore store, Func<IReadOnlyList<RunningProgram>> running)
     {
         _root = root;
         _store = store;
+        _running = running;
+        BrowseProgramCommand = new RelayCommand(BrowseProgram);
         NewCommand = new RelayCommand(NewProfile, () => !IsDirty);
         ImportCommand = new AsyncRelayCommand(ImportAsync, () => !IsDirty);
         ExportCommand = new RelayCommand(Export, () => _copy is not null);
@@ -99,8 +105,59 @@ public sealed class ProfileEditorViewModel : ObservableObject
         get => _processNames;
         set
         {
-            if (SetProperty(ref _processNames, value ?? "")) Edited();
+            if (!SetProperty(ref _processNames, value ?? "")) return;
+            OnPropertyChanged(nameof(DuplicatePrograms));
+            Edited();
         }
+    }
+
+    /// <summary>The list to pick a program from; filled while it is open.</summary>
+    public IReadOnlyList<RunningProgram> Programs
+    {
+        get => _programs;
+        private set => SetProperty(ref _programs, value);
+    }
+
+    /// <summary>Adds the program of an .exe file, for a game that is not running.</summary>
+    public RelayCommand BrowseProgramCommand { get; }
+
+    /// <summary>
+    /// Warns of each program another profile names too: Automatic takes the first profile with the game's program, so
+    /// the other one would never be used. "" when there is none.
+    /// </summary>
+    public string DuplicatePrograms => string.Join("\n", Split(_processNames).Distinct(StringComparer.OrdinalIgnoreCase)
+        .Select(program => (Program: program, Other: OtherWith(program))).Where(d => d.Other is not null)
+        .Select(d => Loc.F("Profile.DuplicateProgram", d.Program, NameOf(d.Other!))));
+
+    GameProfile? OtherWith(string program) =>
+        _store.Profiles.FirstOrDefault(p => !p.Id.Equals(_target?.Id, StringComparison.OrdinalIgnoreCase) && p.MatchesProcess(program));
+
+    public void ProgramsOpened() => Programs = _running();
+
+    /// <summary>The list closed, with the program picked or null; it is emptied, so no key press picks one unseen.</summary>
+    public void ProgramsClosed(RunningProgram? picked)
+    {
+        Programs = [];
+        if (picked is not null) AddProgram(picked.ProcessName);
+    }
+
+    void BrowseProgram()
+    {
+        if (_root.Prompts.PickOpenFile(Loc.Instance["Profile.ProgramFiles"] + " (*.exe)|*.exe") is { } path) AddProgram(Path.GetFileNameWithoutExtension(path));
+    }
+
+    void AddProgram(string program)
+    {
+        if (_copy is null || program.Length == 0) return;
+        var names = Split(_processNames);
+        if (new GameProfile { ProcessNames = names }.MatchesProcess(program))
+        {
+            _root.Prompts.Show(Title, Loc.F("Profile.ProgramThere", program), MessageKind.Info);
+            return;
+        }
+        ProcessNames = string.Join(", ", names.Append(program));
+        if (OtherWith(program) is { } other)
+            _root.Prompts.Show(Title, Loc.F("Profile.DuplicateProgram", program, NameOf(other)), MessageKind.Warning);
     }
 
     public RowList<KeepRow> Keep { get; private set; }
@@ -179,6 +236,7 @@ public sealed class ProfileEditorViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(UseChoices));
         OnPropertyChanged(nameof(SelectedUse));
+        OnPropertyChanged(nameof(DuplicatePrograms));
     }
 
     GameProfile? DefaultTarget() => _store.Find(Settings.ProfileId) ?? _store.Profiles.FirstOrDefault();

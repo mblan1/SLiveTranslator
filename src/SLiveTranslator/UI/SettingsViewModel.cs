@@ -38,7 +38,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         Working = SettingsStore.Clone(current);
         Home = new HomeViewModel(host);
         Translation = new TranslationViewModel(this, host, delay);
-        Profiles = new ProfileEditorViewModel(this, host.Profiles);
+        Profiles = new ProfileEditorViewModel(this, host.Profiles, host.RunningPrograms);
         Subtitles = new SubtitlesViewModel(this, host);
         Regions = new RegionsViewModel(this, host);
         Display = new DisplayViewModel(this);

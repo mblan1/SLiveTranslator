@@ -141,6 +141,8 @@ Only the text being translated is sent, and only to the service you chose.
 The *Game profile* page makes, imports, exports, clears and removes profiles, and edits the one in use (chosen
 automatically from the game's process):
 
+* **Game programs** – which game the profile is for: pick it from the programs running now, or browse for its .exe.
+  A program another profile has too is warned about, since only one profile is used for it.
 * **Keep** – names and terms that stay as they are.
 * **Glossary** – fixed translations of game terms.
 * **Characters** – who speaks to whom and the forms of address (for AI services).

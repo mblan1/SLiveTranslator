@@ -67,9 +67,24 @@
                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding HasProfile, Converter={StaticResource VisibleWhen}}"/>
                 <TextBlock Grid.Row="4" Margin="0,8,12,0" Style="{StaticResource FieldLabel}" Text="{Binding [Profile.Processes], Source={x:Static l:Loc.Instance}}"
                            Visibility="{Binding HasProfile, Converter={StaticResource VisibleWhen}}"/>
-                <ui:TextBox Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" MaxWidth="520" HorizontalAlignment="Stretch"
-                            PlaceholderText="mygame" Text="{Binding ProcessNames, UpdateSourceTrigger=PropertyChanged}"
-                            Visibility="{Binding HasProfile, Converter={StaticResource VisibleWhen}}"/>
+                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" Visibility="{Binding HasProfile, Converter={StaticResource VisibleWhen}}">
+                    <WrapPanel>
+                        <ui:TextBox Width="250" Margin="0,0,6,4" PlaceholderText="mygame" Text="{Binding ProcessNames, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Grid Margin="0,0,6,4">
+                            <ComboBox x:Name="ProgramList" Width="230" MaxDropDownHeight="360" ItemsSource="{Binding Programs}" DisplayMemberPath="Label"
+                                      AutomationProperties.Name="{Binding [Profile.PickProgram], Source={x:Static l:Loc.Instance}}"
+                                      DropDownOpened="OnProgramsOpened" DropDownClosed="OnProgramsClosed"/>
+                            <TextBlock Style="{StaticResource Body}" Margin="12,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="NoWrap"
+                                       Visibility="{Binding SelectedItem, ElementName=ProgramList, Converter={StaticResource VisibleWhen}, ConverterParameter=not}"
+                                       Text="{Binding [Profile.PickProgram], Source={x:Static l:Loc.Instance}}"/>
+                        </Grid>
+                        <ui:Button Margin="0,0,0,4" Icon="{ui:SymbolIcon FolderOpen24}" Command="{Binding BrowseProgramCommand}"
+                                   Content="{Binding [Profile.BrowseProgram], Source={x:Static l:Loc.Instance}}"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Hint}" Text="{Binding [Profile.ProgramsHint], Source={x:Static l:Loc.Instance}}"/>
+                    <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                               Text="{Binding DuplicatePrograms}" Visibility="{Binding DuplicatePrograms, Converter={StaticResource VisibleWhen}}"/>
+                </StackPanel>
                 <StackPanel Grid.Row="3" Grid.RowSpan="2" Grid.ColumnSpan="2" Margin="0,12,0,4"
                             Visibility="{Binding HasProfile, Converter={StaticResource VisibleWhen}, ConverterParameter=not}">
                     <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding [Profile.Empty], Source={x:Static l:Loc.Instance}}"/>

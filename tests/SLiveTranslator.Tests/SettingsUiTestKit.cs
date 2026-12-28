@@ -159,6 +159,8 @@ sealed class FakeHost(string profilesDir, params ITranslationProvider[] provider
 
     public IReadOnlyList<ITranslationProvider> Providers { get; } = providers;
     public GameProfileStore Profiles { get; } = TestProfiles.Store(profilesDir);
+    public List<RunningProgram> Programs { get; } = new();
+    public IReadOnlyList<RunningProgram> RunningPrograms() => Programs.ToList();
 
     public AppSettings? Tested { get; private set; }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SLiveTranslator.Capture;
 
@@ -23,6 +24,7 @@ internal static class Native
     public const uint SWP_SHOWWINDOW = 0x40;
 
     public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
+    public const int DWMWA_CLOAKED = 14;
     public const int WM_HOTKEY = 0x0312;
     public const int WM_GETMINMAXINFO = 0x0024;
 
@@ -58,6 +60,13 @@ internal static class Native
         public POINT Reserved, MaxSize, MaxPosition, MinTrackSize, MaxTrackSize;
     }
 
+    /// <returns>False to stop.</returns>
+    public delegate bool WindowVisitor(IntPtr hwnd, IntPtr lParam);
+
+    /// <summary>Visits the top-level windows, front to back.</summary>
+    [DllImport("user32.dll")] public static extern bool EnumWindows(WindowVisitor visit, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
@@ -86,6 +95,7 @@ internal static class Native
     [DllImport("user32.dll", SetLastError = true)] public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll", SetLastError = true)] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out RECT rect, int size);
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] public static extern int DwmGetWindowFlag(IntPtr hwnd, int attr, out int value, int size);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     [DllImport("kernel32.dll")] public static extern bool AttachConsole(int processId);

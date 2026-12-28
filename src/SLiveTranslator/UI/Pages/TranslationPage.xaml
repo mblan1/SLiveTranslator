@@ -16,6 +16,28 @@
     <StackPanel Margin="24,12,24,24">
         <TextBlock Style="{StaticResource PageTitle}" Text="{Binding [Translation.Title], Source={x:Static l:Loc.Instance}}"/>
 
+        <ui:CardControl Icon="{ui:SymbolIcon ScanText24}" Margin="0,0,0,8">
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding [Translation.GameLanguage], Source={x:Static l:Loc.Instance}}"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{Binding [Translation.GameLanguageHint], Source={x:Static l:Loc.Instance}}"/>
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ComboBox Width="300" ItemsSource="{Binding GameLanguages}" SelectedItem="{Binding SelectedGameLanguage}" DisplayMemberPath="Label"/>
+        </ui:CardControl>
+        <ui:CardControl Icon="{ui:SymbolIcon LocalLanguage24}" Margin="0,0,0,8">
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding [Translation.Target], Source={x:Static l:Loc.Instance}}"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{Binding [Translation.TargetHint], Source={x:Static l:Loc.Instance}}"/>
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ComboBox Width="300" ItemsSource="{Binding TargetLanguages}" SelectedItem="{Binding SelectedTargetLanguage}" DisplayMemberPath="Label"/>
+        </ui:CardControl>
+        <TextBlock Style="{StaticResource Body}" Margin="4,0,0,12" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                   Text="{Binding [Translation.SameLanguages], Source={x:Static l:Loc.Instance}}"
+                   Visibility="{Binding SameLanguages, Converter={StaticResource VisibleWhen}}"/>
+
         <ui:CardControl Icon="{ui:SymbolIcon Translate24}" Margin="0,0,0,8">
             <ui:CardControl.Header>
                 <StackPanel>

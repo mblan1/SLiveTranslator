@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace SLiveTranslator.Models;
 
@@ -16,6 +17,24 @@ public static class LangCodes
             return traditional ? "zh-TW" : "zh-CN";
         }
         return tag.Split('-')[0].ToLowerInvariant();
+    }
+
+    /// <summary>The text is in the target language already: no service translates it (MyMemory answers with an error).</summary>
+    public static bool Same(string src, string tgt) => src.Trim().Equals(tgt.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"Tiếng Việt (vi)": the language's own name; the code alone when Windows does not know it.</summary>
+    public static string Label(string code)
+    {
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(code, predefinedOnly: true);
+            string name = culture.NativeName;
+            return $"{(name.Length > 0 ? char.ToUpper(name[0], culture) + name[1..] : name)} ({code})";
+        }
+        catch (CultureNotFoundException)
+        {
+            return code;
+        }
     }
 
     public static readonly string[] CommonTargets =

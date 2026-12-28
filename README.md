@@ -25,7 +25,7 @@ speaks to whom. None ships with the app: make one for your game on the *Game pro
    write to (Documents, a Games folder; not Program Files), so it can update itself. It uses about 60 MB of memory
    while it waits in the tray.
 2. Run it. It lives in the system tray (the blue speech-bubble icon; a green dot means subtitles are on).
-3. The first start opens a short setup: language of the app, translation service, subtitle region, and
+3. The first start opens a short setup: languages (the app, the game, and the one to translate into), translation service, subtitle region, and
    a hotkey test. Everything can be changed later in the main window (double-click the tray icon).
 
 Requirements:

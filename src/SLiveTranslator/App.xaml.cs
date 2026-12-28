@@ -440,6 +440,7 @@ public partial class App : Application, ISettingsHost
             _notifier.Feedback(NoticeCategory.Error, Loc.Instance["Notice.OcrUnavailable"]);
             return;
         }
+        if (WarnIfSameLanguages()) return;
         _screenCts?.Cancel();
         var cts = _screenCts = new CancellationTokenSource();
         bool menuSeen = CloseMenu(); // a menu visible to capture would be read with the game
@@ -515,6 +516,7 @@ public partial class App : Application, ISettingsHost
             _notifier.Feedback(NoticeCategory.Error, Loc.Instance["Notice.OcrUnavailable"]);
             return;
         }
+        if (WarnIfSameLanguages()) return;
         if (_settings.Subtitles.Region is null && SelectRegion() is null) return;
 
         var region = _settings.Subtitles.Region!.ToRectangle();
@@ -526,6 +528,16 @@ public partial class App : Application, ISettingsHost
         if (!WarnIfLargeRegion(region))
             _notifier.Feedback(NoticeCategory.Status, Loc.F("Notice.SubtitlesOn", Hotkey(HotkeyAction.ToggleSubtitles), Hotkey(HotkeyAction.History)),
                 region, StatusKind.On);
+    }
+
+    /// <summary>The game's language is the one to translate into: every line would fail, so nothing starts and the user is told where to change it.</summary>
+    bool WarnIfSameLanguages()
+    {
+        var (src, tgt) = Langs();
+        if (!LangCodes.Same(src, tgt)) return false;
+        Log.Warn($"languages: the game and the translation are both \"{tgt}\", so there is nothing to translate");
+        _notifier.Feedback(NoticeCategory.Error, Loc.F("Notice.SameLanguages", LangCodes.Label(tgt)));
+        return true;
     }
 
     /// <summary>The marker at the region; while the game is not in front it says why nothing is translated.</summary>

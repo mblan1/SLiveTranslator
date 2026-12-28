@@ -516,6 +516,9 @@ public sealed class ProviderCardViewModel : ObservableObject
         }
         else
         {
+            // The reason only when no server answered: a service's own message may quote part of the key.
+            Log.Warn($"settings: the {_provider.Id} key check: {result.Status}"
+                     + (result.Status is CheckStatus.Network or CheckStatus.Timeout ? " " + result.Detail : ""));
             SetState(KeyCheckState.Failed);
         }
     }

@@ -42,6 +42,7 @@ public sealed class TranslationViewModel : ObservableObject
             };
         }
         ProviderChoices = MakeProviderChoices();
+        MakeLanguageChoices();
         TestCommand = new AsyncRelayCommand(TestAsync);
         MarkInUse();
     }
@@ -51,6 +52,53 @@ public sealed class TranslationViewModel : ObservableObject
             .Concat(_host.Providers.Select(p => new Choice<string>(p.Id, p.DisplayName))).ToList();
 
     TranslationSettings Settings => _root.Working.Translation;
+    GeneralSettings General => _root.Working.General;
+
+    // ---- languages ----
+
+    /// <summary>What the OCR reads: the languages Windows has it for, "" for the one of the Windows profile.</summary>
+    public IReadOnlyList<Choice<string>> GameLanguages { get; private set; } = [];
+
+    public IReadOnlyList<Choice<string>> TargetLanguages { get; private set; } = [];
+
+    /// <summary>A saved language that is not in the usual lists is added, so it shows and stays.</summary>
+    void MakeLanguageChoices()
+    {
+        GameLanguages = new[] { new Choice<string>("", Loc.Instance["General.LanguageSystem"]) }
+            .Concat(With(_host.OcrLanguages, General.OcrLanguage).Select(tag => new Choice<string>(tag, LangCodes.Label(tag)))).ToList();
+        TargetLanguages = With(LangCodes.CommonTargets, General.TargetLanguage).Select(code => new Choice<string>(code, LangCodes.Label(code))).ToList();
+    }
+
+    static IEnumerable<string> With(IReadOnlyList<string> usual, string saved) =>
+        saved.Trim().Length == 0 || usual.Contains(saved.Trim(), StringComparer.OrdinalIgnoreCase) ? usual : usual.Append(saved.Trim());
+
+    public Choice<string>? SelectedGameLanguage
+    {
+        get => GameLanguages.FirstOrDefault(c => c.Value.Equals(General.OcrLanguage.Trim(), StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is null || value == SelectedGameLanguage) return;
+            General.OcrLanguage = value.Value;
+            Changed();
+            OnPropertyChanged(nameof(SameLanguages));
+        }
+    }
+
+    public Choice<string>? SelectedTargetLanguage
+    {
+        get => TargetLanguages.FirstOrDefault(c => c.Value.Equals(General.TargetLanguage.Trim(), StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is null || value == SelectedTargetLanguage) return;
+            General.TargetLanguage = value.Value;
+            Changed();
+            OnPropertyChanged(nameof(SameLanguages));
+        }
+    }
+
+    /// <summary>The game is in the language to translate into, so nothing would be translated; the page says so.</summary>
+    public bool SameLanguages => LangCodes.Same(
+        General.OcrLanguage.Trim().Length > 0 ? LangCodes.FromOcrTag(General.OcrLanguage.Trim()) : _host.Languages.Src, General.TargetLanguage);
 
     ProviderSettings Section(string id) => SectionOf(Settings, id);
 
@@ -196,6 +244,7 @@ public sealed class TranslationViewModel : ObservableObject
     {
         foreach (var card in Cards) card.Reset(keepTyped);
         MarkInUse();
+        MakeLanguageChoices();
         OnPropertyChanged(string.Empty);
         ActivateOpenCards();
     }
@@ -206,6 +255,11 @@ public sealed class TranslationViewModel : ObservableObject
         ProviderChoices = MakeProviderChoices();
         OnPropertyChanged(nameof(ProviderChoices));
         OnPropertyChanged(nameof(SelectedProvider));
+        MakeLanguageChoices();
+        OnPropertyChanged(nameof(GameLanguages));
+        OnPropertyChanged(nameof(TargetLanguages));
+        OnPropertyChanged(nameof(SelectedGameLanguage));
+        OnPropertyChanged(nameof(SelectedTargetLanguage));
         foreach (var card in Cards) card.Relocalize();
     }
 

@@ -30,6 +30,17 @@
                     <TextBlock Style="{StaticResource Body}" Margin="0,0,0,12" Text="{Binding [Welcome.LanguageText], Source={x:Static l:Loc.Instance}}"/>
                     <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
                               DisplayMemberPath="Label"/>
+                    <TextBlock Style="{StaticResource SectionTitle}" Margin="0,24,0,0" Text="{Binding [Translation.GameLanguage], Source={x:Static l:Loc.Instance}}"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="{Binding [Translation.GameLanguageHint], Source={x:Static l:Loc.Instance}}"/>
+                    <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Translation.GameLanguages}"
+                              SelectedItem="{Binding Translation.SelectedGameLanguage}" DisplayMemberPath="Label"/>
+                    <TextBlock Style="{StaticResource SectionTitle}" Margin="0,24,0,0" Text="{Binding [Translation.Target], Source={x:Static l:Loc.Instance}}"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="{Binding [Translation.TargetHint], Source={x:Static l:Loc.Instance}}"/>
+                    <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Translation.TargetLanguages}"
+                              SelectedItem="{Binding Translation.SelectedTargetLanguage}" DisplayMemberPath="Label"/>
+                    <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                   Text="{Binding [Translation.SameLanguages], Source={x:Static l:Loc.Instance}}"
+                   Visibility="{Binding Translation.SameLanguages, Converter={StaticResource VisibleWhen}}"/>
                 </StackPanel>
 
                 <!-- 2: translation service, with the Translation page's card -->

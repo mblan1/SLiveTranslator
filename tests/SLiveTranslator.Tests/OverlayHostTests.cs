@@ -51,6 +51,44 @@ public class OverlayHostTests
     internal static IEnumerable<TextBlock> SubtitleTextBlocks(System.Windows.Window window) =>
         ((StackPanel)((Border)((StackPanel)((Border)window.Content).Child).Children[0]).Child).Children.OfType<TextBlock>();
 
+    /// <summary>Lets the window's layout and rendering run, as they do between two lines of a game.</summary>
+    static void Pump()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => frame.Continue = false);
+        Dispatcher.PushFrame(frame);
+    }
+
+    [Fact]
+    public void The_subtitle_box_stays_centred_when_its_text_gets_longer_or_shorter() => OnStaThread(overlay =>
+    {
+        const string shortLine = "Ừ.", midLine = "Cháu đi đâu vậy, Ciri?";
+        const string longLine = "Gió đang gào thét, chúng ta nên tìm chỗ trú trước khi màn đêm buông xuống.";
+        static SubtitleLineView Ready(string text) => new(text, false);
+        var pending = new SubtitleLineView("…", true);
+
+        void ShowsCentred(string step, params SubtitleLineView[] lines)
+        {
+            overlay.ShowSubtitleLines(lines, Region, 22);
+            Pump();
+            var window = overlay.Windows.Single(w => w.Name == "subtitles").Window;
+            Assert.True(Native.GetWindowRect(window.Handle, out var placed));
+            int off = (placed.Left + placed.Right) / 2 - (Region.Left + Region.Width / 2);
+            Assert.True(Math.Abs(off) <= 2, $"{step}: {off} px off the centre");
+            Assert.True(placed.Top >= Region.Bottom || placed.Bottom <= Region.Top, $"{step}: over the game's subtitle");
+        }
+
+        ShowsCentred("pending", pending);
+        ShowsCentred("its translation", Ready(longLine));
+        ShowsCentred("a short line", Ready(shortLine));
+        ShowsCentred("a second line pending", Ready(shortLine), pending);
+        ShowsCentred("the second line", Ready(shortLine), Ready(longLine));
+        overlay.HideSubtitle();
+        ShowsCentred("back after hiding", Ready(midLine));
+        overlay.HideSubtitle();
+        ShowsCentred("back with a longer line", Ready(longLine));
+    });
+
     static TextBlock[] Lines(OverlayHost overlay)
     {
         var window = overlay.Windows.Single(w => w.Name == "subtitles").Window;

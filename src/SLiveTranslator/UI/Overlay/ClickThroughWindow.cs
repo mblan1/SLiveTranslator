@@ -154,8 +154,17 @@ public class ClickThroughWindow : Window
     protected DSize MeasureContent(double scale)
     {
         var content = (UIElement)Content;
+        // A changed text marks only its own TextBlock: asked with the same room as last time, the content would answer
+        // with the size of the text before, and the window would be placed for that one.
+        InvalidateAll(content);
         content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return new DSize((int)Math.Ceiling(content.DesiredSize.Width * scale), (int)Math.Ceiling(content.DesiredSize.Height * scale));
+    }
+
+    static void InvalidateAll(DependencyObject node)
+    {
+        if (node is UIElement element) element.InvalidateMeasure();
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) InvalidateAll(VisualTreeHelper.GetChild(node, i));
     }
 
     /// <summary>Shows the window with its top-left corner at a screen point (physical pixels); it is moved only when that changed.</summary>
@@ -167,6 +176,7 @@ public class ClickThroughWindow : Window
         Native.SetWindowPos(Handle, Native.HWND_TOPMOST, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
         _placedAt = at;
         if (!IsVisible) Show();
+        UpdateLayout(); // the size of the new content goes with the new place, not a frame later
         // Arriving on a monitor at another scale, WPF resizes the window for its DPI and moves it to where Windows
         // suggests; the corner goes back where it belongs.
         if (Native.GetWindowRect(Handle, out var placed) && (placed.Left != x || placed.Top != y))
